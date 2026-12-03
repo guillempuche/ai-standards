@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Repo config: a top-level `commits: one | few` key, read by `pr` and `plan-ship`; `plan-ship.commits` overrides it for `plan-ship` runs.
+
+### Changed
+
+- `plan-ship`, `pr`: a task, issue, or ticket lands as one commit by default, with one message that has a bullet per topic; `--commits few` is opt-in, for when the user asks or the plan holds pieces worth reverting on their own.
+  The rule lives in the shared `commits.md`, which `commit`, `pr`, and `plan-ship` each ship.
+  Commits already on a branch are never rewritten.
+- `pr`: a fix to the task, from CI or review, amends its commit and force-pushes when the branch holds only that commit and no PR is stacked on it; otherwise, and for an unrelated fix, it adds a commit.
+- `plan-ship`: the plan lists separate concerns, such as an unrelated refactor or a fix found in passing, and the run proposes each as its own task or PR instead of a second commit.
+- `commit`: when `pr` or `plan-ship` asks for one commit, it writes one message and never proposes a split; AI config files about the same change share its commit.
+
 ## [1.18.0] - 2026-11-26
 
 ### Added

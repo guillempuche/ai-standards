@@ -60,15 +60,17 @@ If a worktree or branch for this task (same issue ID or branch name; `git worktr
 | `--audits`      | `0` to `3`                           | `2`                                         |
 | `--review`      | `quick`, `standard`, `deep`          | `standard`                                  |
 | `--tests`       | `auto`, `none`, `thorough`           | `auto`                                      |
-| `--commits`     | `one`, `few`                         | `few`                                       |
+| `--commits`     | `one`, `few`                         | `one`                                       |
 | `--no-approval` | flag                                 | always stop for approval                    |
 
 Each step below says how its option changes it.
+`--commits` follows [`references/commits.md`](references/commits.md): one commit per task, and `few` only when the user asks for it or the plan holds pieces worth reverting on their own ("ship it as a few commits" is `--commits few`).
 The older `--review` values still work for now: `high` reads as `standard`, and `xhigh` and `max` as `deep`.
 
 **Repo defaults.**
 Read the repo's `git-workflow.md` config, found as [`references/repo-config.md`](references/repo-config.md) describes (`.agents/`, else `.claude/`).
-Its `plan-ship:` block sets defaults for any option above, and options in the request override it.
+Its `plan-ship:` block sets defaults for any option above (`commits: few`, say), and options in the request override it.
+With no `plan-ship.commits`, the top-level `commits:` key sets that one.
 Its `worktrees`, `gates`, and `roles` keys override the defaults in the steps below.
 
 **Agent tools.**
@@ -180,6 +182,7 @@ How the finished change is proven end to end: what to run, what to observe.
 
 ## Risks and open questions
 Deploy order, migrations, compatibility, and decisions that belong to the user.
+Separate concerns — an unrelated refactor, a fix found in passing — each named as its own task or PR, not part of this one.
 
 ## Claims
 | # | Claim the plan relies on | Kind | Risk | Status | Evidence |
@@ -218,7 +221,8 @@ Each round attacks the plan from these angles, fixes the plan file, and then rep
 - **Repo fit** — does an existing helper, service, or pattern already do part of this?
   Does the approach follow the documented architecture, or bend it?
   Check the history of the lines being changed (`git log -S`, `git blame`, past reverts) for bugs that were fixed there before.
-- **Scope** — is this the smallest change that reaches the goal, and does it fit one PR?
+- **Scope** — is this the smallest change that reaches the goal, and does it fit one PR and one commit?
+  A step that serves another purpose moves out of Steps and into Risks and open questions as a separate concern.
 - **Verifiability** — run each step's check now, before any code exists: it should fail or show the old behavior.
   A check that already passes proves nothing.
 - **Failure** — run a pre-mortem: two weeks after merge this change caused an incident; write the likeliest stories, and say how each is detected and rolled back.
@@ -313,7 +317,7 @@ Then leave the work uncommitted, and run the `pr` skill on the worktree's branch
 Tell it:
 
 - The code review already ran and its `important` findings are fixed, so its **Self-review** step needs only the self-read checklist unless the code changed since.
-- Land one commit with `--commits one`, otherwise a few focused ones.
+- The commit mode (`one` unless the options say `few`), which it applies as `references/commits.md` describes: with `one`, a single commit whose message covers the whole change, one bullet per topic.
 - Open the PR as a draft only with `--draft`.
 - The issue or ticket ID, if the input named one.
 - Carry the plan's unverified claims, and the review findings you could not settle or left as `pre-existing`, into the PR's `## Review guide`.
@@ -328,5 +332,6 @@ Past that, the `pr` skill's **Keep the PR green** step does the work, and stops 
 
 Never merge, whatever `--stop` says.
 Report the PR URL, the branch and worktree path, and anything left unverified.
+Propose each separate concern the plan recorded as its own task or PR (with the agent's way of starting a new session or task where it has one, else a plain list).
 Leave the worktree in place for follow-up fixes; the plan file stays in it, uncommitted.
 In case 3, tell the user their main checkout is still on the feature branch.
