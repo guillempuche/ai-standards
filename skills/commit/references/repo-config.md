@@ -24,12 +24,12 @@ The notes are read too — anything the skills should know that has no key of it
 
 ## Keys
 
-| Skill       | Reads                                                                              |
-| ----------- | ---------------------------------------------------------------------------------- |
-| `commit`    | `format`, `scopes`, `types`, `attribution`, `tickets`                              |
-| `issue`     | `attribution`, `issue-labels`, `areas`                                             |
-| `pr`        | everything except `issue-labels`, `areas`, and `plan-ship`                         |
-| `plan-ship` | `plan-ship`, plus `worktrees`, `gates`, and `roles`, and it hands the rest to `pr` |
+| Skill       | Reads                                                                                         |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| `commit`    | `format`, `scopes`, `types`, `attribution`, `tickets`                                         |
+| `issue`     | `attribution`, `issue-labels`, `areas`                                                        |
+| `pr`        | everything except `issue-labels`, `areas`, and `plan-ship`                                    |
+| `plan-ship` | `plan-ship`, plus `commits`, `worktrees`, `gates`, and `roles`, and it hands the rest to `pr` |
 
 ```yaml
 ---
@@ -62,6 +62,9 @@ issue-labels:                       # override the default label names
 areas:                              # path → area name for the issue title bracket
   apps/api: api
   packages/core: core
+
+# pr and plan-ship — how many commits a task lands as (see commits.md)
+commits: few                        # one | few — one (the default) lands each task as a single commit
 
 # pr — verification gates, in run order
 gates:
@@ -103,6 +106,7 @@ review-audience: >
 
 # plan-ship — defaults for its options; options in the request override them
 plan-ship:
+  commits: one                      # overrides the top-level `commits` for plan-ship runs and the pr run it hands off to
   audits: 1
   review: deep
   tests: thorough

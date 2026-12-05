@@ -171,7 +171,7 @@ Check the changed paths against these patterns before choosing a type.
 | Git-hook and release-tool configs (lefthook, husky, release-it, …)              | `cicd` | —        |
 
 If every changed file matches an `ai` pattern, use the `ai` type.
-When AI files are mixed with non-AI files, split them into separate commits.
+When AI files are mixed with non-AI files, split them into separate commits, unless the AI files are about the same change; then they share its commit.
 
 ## Rules
 
@@ -211,16 +211,19 @@ Files are an implementation detail and the diff already lists them.
 A topic is a distinct concern a reader needs to understand: a behavior change, a follow-up worth flagging, a side effect that lives outside the diff.
 A ten-file rename across one package is one topic; a one-file change that fixes a bug *and* changes an API shape *and* defers a TODO is three.
 
+**When the `pr` or `plan-ship` skill asks for one commit** (their default), write one message for the whole task, one bullet per topic, as [`references/commits.md`](references/commits.md) describes, and never propose a split.
+Used on its own, this skill may still suggest splitting a change with several topics when that is practical.
+
 The diff shows what changed; the message answers *why*.
 When in doubt, fewer bullets.
 Each bullet earns its place by carrying information the diff doesn't.
 
-| Topics in the change                                    | Body                                                                         |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Zero — the subject already conveys the intent fully     | None                                                                         |
-| One                                                     | 0–1 bullet, at most 2 sentences                                              |
-| Two or three — split into separate commits if practical | 2–3 bullets                                                                  |
-| More                                                    | First reconsider whether this should be several commits; if not, 3–5 bullets |
+| Topics in the change                                | Body                                                            |
+| --------------------------------------------------- | --------------------------------------------------------------- |
+| Zero — the subject already conveys the intent fully | None                                                            |
+| One                                                 | 0–1 bullet, at most 2 sentences                                 |
+| Two or three                                        | 2–3 bullets                                                     |
+| More                                                | 3–5 bullets; used on its own, first reconsider whether to split |
 
 **Skip a bullet that:**
 

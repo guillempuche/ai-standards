@@ -103,6 +103,7 @@ SHARED = {
     "tickets.md": ["commit", "pr", "plan-ship"],
     "agent-tools.md": ["pr", "plan-ship"],
     "findings.md": ["pr", "plan-ship"],
+    "commits.md": ["commit", "pr", "plan-ship"],
 }
 shared_dir = os.path.join(root, "shared", "references")
 if os.path.isdir(shared_dir):

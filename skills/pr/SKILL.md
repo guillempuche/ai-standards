@@ -42,6 +42,7 @@ Read the config if there is one; otherwise infer and, on first run, offer to wri
   `verify` is the exception: fill it only from `roles:` or a skill in this repo's own skill folders, never from a skill that merely has "verify" in its name, such as one that checks code against a spec.
 - **The `commit` skill** — check the session's skill list for it now, not at the first commit.
   Without it, tell the user once that commit messages will follow the fallback in **Land new changes**, and that installing it (`npx skills add guillempuche/ai-standards --skill commit`, or the agent's plugin manager) gives them the full house style.
+- **Commits** — one commit per task unless the request, `plan-ship`'s hand-off, or the `commits:` key says `few`, as [`references/commits.md`](references/commits.md) describes.
 
 ## Step 1 — Re-baseline on the default branch
 
@@ -133,19 +134,18 @@ Re-run the type-check gate after it edits.
 
 **Commit.**
 
-- Stage one logical group at a time.
-  **Tests ride in the same commit as the logic they cover** — never a separate logic-then-tests split.
-  A standalone `test:` commit is fine only when no logic changed.
+- Land the work in as many commits as [`references/commits.md`](references/commits.md) says: with `one` (the default), stage the whole task, tests included, and write one message for it; tell the `commit` skill the mode so it does not propose a split.
+  A fix to a task whose branch holds just its one commit amends that commit; an unrelated fix gets its own, and commits already on the branch are never rewritten.
 - Use the `commit` skill to draft and validate the message, and use the validated preview verbatim.
   Never hand-roll a message while the skill is available.
-- **Without the `commit` skill**, write the message yourself to match the repo: the subject style of the last 20 commits (`git log --pretty=%s -20`), imperative mood, under 72 characters, a body that says why, and the ticket ID placed as [`references/tickets.md`](references/tickets.md) shows.
+- **Without the `commit` skill**, write the message yourself to match the repo: the subject style of the last 20 commits (`git log --pretty=%s -20`), imperative mood, under 72 characters, a body that says why in one past-tense bullet per topic, and the ticket ID placed as [`references/tickets.md`](references/tickets.md) shows.
   Show it as a preview all the same.
 - **The commit preview is the approval gate.**
   When the preview is shown, add a plain-English explanation alongside it — which files, what the diff does, any risk — and that one OK covers the commit.
   One commit at a time; don't batch "here are the next three, OK?".
   If the preview proposes several commits, show the whole plan once, then get the OK and land each commit in turn.
-- One PR per slice, with focused commits.
-  Never split a slice across PRs.
+- One PR per slice, and never split a slice across PRs.
+  Something that is not part of the slice is a separate concern: propose it as its own task or PR.
 
 ## Step 5 — Gates
 
@@ -190,6 +190,7 @@ Write it per [`references/pr-body.md`](references/pr-body.md) — section order,
 Between opening and merging is where most of the work is; don't jump to merge.
 Three things pull a PR off green: a failing check, a conflict with its base, and a review comment.
 Handle each as it arrives, one fix per push, each fix through **Self-review** → **Land new changes** (readability, then the commit preview) → push.
+With `one`, a fix to the task amends its commit and force-pushes with `--force-with-lease`, unless the branch holds several commits or has a PR stacked on it, as [`references/commits.md`](references/commits.md) describes.
 Don't bypass the gates for "small" fixes; that is how regressions and drift slip in.
 This step never approves the PR; approving and merging belong to people and to **Merge**.
 
@@ -234,7 +235,7 @@ Pushed `a1b2c3d`: fixes the failing `lint` check (unused import in `src/api.ts`)
 Undo: `git revert a1b2c3d`
 ```
 
-After a rebase, `git revert` cannot undo the push, so give the previous head instead: `git push --force-with-lease origin <old-sha>:<branch>`.
+After a rebase or an amend, `git revert` cannot undo the push, so give the previous head instead: `git push --force-with-lease origin <old-sha>:<branch>`.
 
 **Stop when told, when stuck, or when only people are left.**
 
