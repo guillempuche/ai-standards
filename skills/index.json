@@ -1,0 +1,102 @@
+{
+  "skills": [
+    {
+      "name": "commit",
+      "version": "3309c8b559b0",
+      "files": [
+        "SKILL.md",
+        "references/commits.md",
+        "references/repo-config.md",
+        "references/tickets.md"
+      ]
+    },
+    {
+      "name": "effect-lookup",
+      "version": "55db2595bd29",
+      "files": [
+        "SKILL.md",
+        "references/modules.md",
+        "references/patterns.md"
+      ]
+    },
+    {
+      "name": "issue",
+      "version": "d8570bd2aad0",
+      "files": [
+        "SKILL.md",
+        "references/repo-config.md"
+      ]
+    },
+    {
+      "name": "plan-ship",
+      "version": "20cabc7e9439",
+      "files": [
+        "SKILL.md",
+        "references/agent-tools.md",
+        "references/audit.md",
+        "references/commits.md",
+        "references/findings.md",
+        "references/repo-config.md",
+        "references/tickets.md",
+        "references/worktree.md"
+      ]
+    },
+    {
+      "name": "powersync",
+      "version": "1b17cd5d384b",
+      "files": [
+        "SKILL.md",
+        "references/examples.md",
+        "references/sync-rules.md"
+      ]
+    },
+    {
+      "name": "pr",
+      "version": "747c4224dfec",
+      "files": [
+        "SKILL.md",
+        "references/agent-tools.md",
+        "references/commits.md",
+        "references/findings.md",
+        "references/merge.md",
+        "references/pr-body.md",
+        "references/record-agent-browser.md",
+        "references/record-playwright-cli.md",
+        "references/repo-config.md",
+        "references/tickets.md",
+        "references/ui-capture.md"
+      ]
+    },
+    {
+      "name": "tamagui",
+      "version": "ad042e794f01",
+      "files": [
+        "SKILL.md",
+        "references/compiler.md",
+        "references/components.md",
+        "references/core.md"
+      ]
+    },
+    {
+      "name": "test-bdd",
+      "version": "88abd7818624",
+      "files": [
+        "SKILL.md",
+        "references/backend-and-scripts.md",
+        "references/browser.md",
+        "references/case-list.md",
+        "references/examples.md",
+        "references/patterns.md",
+        "references/visual.md"
+      ]
+    },
+    {
+      "name": "unikraft",
+      "version": "6b8b3bc7ab63",
+      "files": [
+        "SKILL.md",
+        "references/api-v1.md"
+      ]
+    }
+  ]
+}
