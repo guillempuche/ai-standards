@@ -36,20 +36,20 @@ The agents in `agents/` are Claude Code-only, so Codex doesn't list them.
 
 ```bash
 # Full bundle (all skills + agents)
-/plugin marketplace add guillempuche/ai-standards
+/plugin install ai-standards --marketplace guillempuche/ai-standards
 
 # Or install individually
-/plugin marketplace add guillempuche/ai-skill-powersync
-/plugin marketplace add guillempuche/ai-skill-effect-lookup
-/plugin marketplace add guillempuche/ai-skill-unikraft
-/plugin marketplace add guillempuche/ai-skill-tamagui
-/plugin marketplace add guillempuche/ai-skill-test-bdd
-/plugin marketplace add guillempuche/ai-skill-commit
-/plugin marketplace add guillempuche/ai-skill-pr
-/plugin marketplace add guillempuche/ai-skill-issue
-/plugin marketplace add guillempuche/ai-skill-plan-ship
-/plugin marketplace add guillempuche/ai-agent-readability-improver
-/plugin marketplace add guillempuche/ai-agent-a11y-accessibility-reviewer
+/plugin install powersync --marketplace guillempuche/ai-skill-powersync
+/plugin install effect-lookup --marketplace guillempuche/ai-skill-effect-lookup
+/plugin install unikraft --marketplace guillempuche/ai-skill-unikraft
+/plugin install tamagui --marketplace guillempuche/ai-skill-tamagui
+/plugin install test-bdd --marketplace guillempuche/ai-skill-test-bdd
+/plugin install commit --marketplace guillempuche/ai-skill-commit
+/plugin install pr --marketplace guillempuche/ai-skill-pr
+/plugin install issue --marketplace guillempuche/ai-skill-issue
+/plugin install plan-ship --marketplace guillempuche/ai-skill-plan-ship
+/plugin install readability-improver --marketplace guillempuche/ai-agent-readability-improver
+/plugin install a11y-accessibility-reviewer --marketplace guillempuche/ai-agent-a11y-accessibility-reviewer
 ```
 
 ### Antigravity CLI
@@ -306,16 +306,16 @@ Plugin names and GitHub repo slugs follow different conventions on purpose:
 | Surface                                                       | Convention                  | Example                                                                         |
 | ------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------- |
 | Marketplace plugin name (`/plugin` UI, `/plugin install`)     | topic only, kebab-case      | `powersync`, `test-bdd`, `readability-improver`                                 |
-| GitHub repo slug (`/plugin marketplace add guillempuche/…`)   | `ai-{skill\|agent}-{topic}` | `guillempuche/ai-skill-powersync`, `guillempuche/ai-agent-readability-improver` |
+| GitHub repo slug (`--marketplace guillempuche/…`)             | `ai-{skill\|agent}-{topic}` | `guillempuche/ai-skill-powersync`, `guillempuche/ai-agent-readability-improver` |
 | Mixed-type escape hatch (repo bundles both skills and agents) | `ai-plugin-{topic}`         | `guillempuche/ai-plugin-toolbox`                                                |
 
-**Why the split:** repo slugs are user-typed during `marketplace add` (one-time, and `guillempuche/powersync` would look like a library fork). Plugin names live inside the `/plugin` UI where users already know they're browsing Claude plugins, so a prefix would be noise.
+**Why the split:** repo slugs are user-typed after `--marketplace` (and `guillempuche/powersync` would look like a library fork). Plugin names live inside the `/plugin` UI where users already know they're browsing Claude plugins, so a prefix would be noise.
 
 **Install command shape** combines both:
 
 ```bash
-/plugin install powersync@guillempuche-ai-skill-powersync
-#              └─plugin──┘ └────── marketplace ──────┘
+/plugin install powersync --marketplace guillempuche/ai-skill-powersync
+#               └plugin─┘               └───────── repo slug ─────────┘
 ```
 
 ## Repository Structure
@@ -345,13 +345,9 @@ ai-standards/
 Skills and agents are also published as individual repos for standalone installation:
 
 ```bash
-# Add the marketplace (one-time, uses repo slug)
-/plugin marketplace add guillempuche/ai-skill-powersync
-/plugin marketplace add guillempuche/ai-agent-readability-improver
-
-# Install the plugin (plugin name is topic-only, marketplace suffix is repo-slug form)
-/plugin install powersync@guillempuche-ai-skill-powersync
-/plugin install readability-improver@guillempuche-ai-agent-readability-improver
+# Plugin name is topic-only; the marketplace is the repo slug
+/plugin install powersync --marketplace guillempuche/ai-skill-powersync
+/plugin install readability-improver --marketplace guillempuche/ai-agent-readability-improver
 ```
 
 Generate individual repos with:

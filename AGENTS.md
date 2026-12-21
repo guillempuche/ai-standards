@@ -194,7 +194,7 @@ To test locally with Claude Code:
 claude --plugin-dir .
 
 # Or install from marketplace
-/plugin marketplace add guillempuche/ai-skill-powersync
+/plugin install powersync --marketplace guillempuche/ai-skill-powersync
 ```
 
 ## Templates
