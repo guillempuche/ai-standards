@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.20.1] - 2026-12-21
+
+### Changed
+
+- Claude Code install instructions use the one-step `/plugin install <name> --marketplace <owner/repo>` everywhere: the README, MARKETPLACE.md, and each skill and agent repo's README.
+  The two-step `/plugin marketplace add` instructions are gone.
+- `commit`: OpenCode files (`.opencode/`, `opencode.json`, `opencode.jsonc`) count as AI configs, so they take the `ai` type.
+
 ## [1.20.0] - 2026-12-21
 
 ### Added
