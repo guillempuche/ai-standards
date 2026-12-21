@@ -3,6 +3,7 @@
 #   plugin.json                       <- .claude-plugin/plugin.json      (portable manifest: Codex, Antigravity)
 #   .agents/plugins/marketplace.json  <- .claude-plugin/marketplace.json (Codex marketplace)
 #   skills/<skill>/references/<file>  <- shared/references/<file>        (see SHARED below)
+#   skills/index.json               <- skills/<skill>/**                 (OpenCode HTTP skills catalog)
 #   codex/agents/<name>.toml          <- agents/<name>.md                (Codex custom agent, copied in by hand)
 # Agents (ai-agent-* repos) are left out of the Codex marketplace: Codex plugins cannot ship agents.
 # Each skill ships alone as its own repo too, so a reference two skills share is copied into both, never linked across.
@@ -31,7 +32,7 @@ if ! command -v python3 > /dev/null; then
 fi
 
 python3 - "$TARGET_DIR" "$MODE" << 'PYEOF'
-import json, os, sys
+import hashlib, json, os, sys
 
 root, mode = sys.argv[1], sys.argv[2]
 
@@ -135,6 +136,39 @@ if os.path.isdir(agents_dir):
             f"description = {json.dumps(meta['description'], ensure_ascii=False)}\n"
             f"developer_instructions = '''\n{body}'''\n"
         )
+
+# OpenCode HTTP skills catalog: skills/index.json <- skills/<skill>/**, one entry per skill with every file it ships.
+# OpenCode has no marketplace: a repository lists the catalog's URL in its `skills` config, and OpenCode downloads what each entry names.
+# `version` is a digest of the files, so it changes whenever one does and OpenCode refreshes its copy.
+# Line ends are normalized, so a checkout with another one digests the same; dot files are left out, since they are never shipped.
+skills_dir = os.path.join(root, "skills")
+catalog = []
+if os.path.isdir(skills_dir):
+    for name in sorted(os.listdir(skills_dir)):
+        folder = os.path.join(skills_dir, name)
+        if not os.path.isfile(os.path.join(folder, "SKILL.md")):
+            continue
+        contents = {}
+        for dirpath, dirnames, filenames in os.walk(folder):
+            dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+            for fname in filenames:
+                if fname.startswith("."):
+                    continue
+                path = os.path.join(dirpath, fname)
+                with open(path, "rb") as f:
+                    contents[os.path.relpath(path, folder).replace(os.sep, "/")] = f.read()
+        # Files this run is about to write (the shared reference copies) count as written, so one run leaves the catalog current.
+        prefix = f"skills/{name}/"
+        for rel, text in outputs.items():
+            if rel.startswith(prefix):
+                contents[rel[len(prefix):]] = text.encode("utf-8")
+        # Walk order: a folder's files, then its subfolders, each sorted by name.
+        files = sorted(contents, key=lambda rel: [(1, part) for part in rel.split("/")[:-1]] + [(0, rel.split("/")[-1])])
+        digest = hashlib.sha256()
+        for rel in files:
+            digest.update(contents[rel].replace(b"\r\n", b"\n"))
+        catalog.append({"name": name, "version": digest.hexdigest()[:12], "files": files})
+    outputs["skills/index.json"] = json.dumps({"skills": catalog}, indent=2, ensure_ascii=False) + "\n"
 
 stale = []
 for rel, text in outputs.items():

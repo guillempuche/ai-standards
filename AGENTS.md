@@ -28,6 +28,7 @@ ai-standards/
 ├── README.md               # Human documentation
 ├── AGENTS.md               # You are here - agent instructions
 ├── skills/
+│   ├── index.json         # OpenCode HTTP skills catalog, generated
 │   └── <skill-name>/
 │       ├── SKILL.md        # Required: skill definition
 │       ├── references/     # Optional: detailed docs
@@ -41,7 +42,7 @@ ai-standards/
 ├── .claude-plugin/          # Claude Code plugin and marketplace manifests
 ├── .agents/plugins/         # Codex marketplace, generated
 ├── scripts/
-│   ├── sync-manifests.sh             # Generate plugin.json, the Codex marketplace, and shared reference copies
+│   ├── sync-manifests.sh             # Generate plugin.json, the Codex marketplace, shared reference copies, the Codex agents and the OpenCode skills catalog
 │   ├── generate-individual-repos.sh  # Generate dist-repos/
 │   └── deploy-individual-repos.sh    # Push to GitHub
 ├── .claude/skills/          # Local skills (/commit, /release)
@@ -68,7 +69,7 @@ metadata:
 1. Optionally add `references/`, `scripts/`, or `assets/` directories
 1. Update `README.md` to add skill to the Skills Catalog
 1. Update `.claude-plugin/marketplace.json` to add the skill entry
-1. Run `./scripts/sync-manifests.sh` to regenerate the Codex marketplace (`.agents/plugins/marketplace.json`) and the portable `plugin.json` from the Claude manifests; never edit those two by hand
+1. Run `./scripts/sync-manifests.sh` to regenerate the Codex marketplace (`.agents/plugins/marketplace.json`) and the portable `plugin.json` from the Claude manifests, and the OpenCode skills catalog (`skills/index.json`) from the skills' files; never edit those by hand
 
 The spec allows exactly six frontmatter keys: `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`.
 Anything else — including a top-level `version:` — is a hard error when the skill is uploaded to claude.ai, sent through the Skills API, or packaged with `package_skill.py`, so the version belongs under `metadata`.
@@ -125,6 +126,8 @@ Skills read repo config from `.agents/git-workflow.md`, falling back to `.claude
 Agents in `agents/` are Claude Code subagents; the README says so, and that note must stay accurate.
 `./scripts/sync-manifests.sh` also writes each one to `codex/agents/<name>.toml` as a Codex custom agent, keeping only `name`, `description`, and the prompt; edit the `.md`, never the TOML.
 The README **Compatibility** table lists each agent's skill directories; re-check those agents' official docs before changing it.
+OpenCode has no marketplace: a repository can list this one's skills over HTTP through `skills/index.json`, which `./scripts/sync-manifests.sh` generates from each skill's files.
+The README's OpenCode section says how.
 
 ## Adding a New Agent
 

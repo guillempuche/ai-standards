@@ -70,6 +70,23 @@ gemini skills install https://github.com/guillempuche/ai-standards.git --path sk
 
 Gemini CLI is still available on paid tiers.
 
+### OpenCode
+
+OpenCode has no marketplace, but it loads skills over HTTP.
+List this repository's catalog in a project's `opencode.jsonc`, and OpenCode downloads every skill with the files each one needs:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["https://raw.githubusercontent.com/guillempuche/ai-standards/main/skills/"],
+}
+```
+
+The catalog is [`skills/index.json`](./skills/index.json), generated with the other copied files, so it never names a file that isn't there.
+Pin `main` to a commit SHA to freeze what a project gets.
+Open a skill by naming it in your prompt (`@commit`, `@pr`).
+OpenCode drops catalog skills when the catalog can't be reached, even after caching them ([anomalyco/opencode#62088](https://github.com/anomalyco/opencode/issues/62088)), so use the `skills` CLI above if you work offline.
+
 ### Manual
 
 Copy a folder from `skills/` into the directory your agent reads, see [Compatibility](#compatibility).
@@ -247,7 +264,7 @@ Skills follow the [Agent Skills specification](https://agentskills.io/specificat
 | [Claude Code](https://code.claude.com/docs/en/skills)             | `.claude/skills/`                                                                          | `~/.claude/skills/`, or install as a plugin                                                                 |
 | [Codex](https://developers.openai.com/codex/skills)               | `.agents/skills/`                                                                          | `~/.agents/skills/`, or install as a plugin                                                                 |
 | [Gemini CLI](https://geminicli.com/docs/cli/skills/)              | `.agents/skills/`, `.gemini/skills/`                                                       | `~/.agents/skills/`, `~/.gemini/skills/`                                                                    |
-| [OpenCode](https://opencode.ai/docs/skills/)                      | `.agents/skills/`, `.opencode/skills/`, `.claude/skills/`                                  | `~/.agents/skills/`, `~/.config/opencode/skills/`, `~/.claude/skills/`                                      |
+| [OpenCode](https://opencode.ai/docs/skills/)                      | `.agents/skills/`, `.opencode/skills/`, `.claude/skills/`, or the HTTP catalog             | `~/.agents/skills/`, `~/.config/opencode/skills/`, `~/.claude/skills/`                                      |
 | [Mastra Code](https://code.mastra.ai/configuration)               | `.mastracode/skills/`, `.claude/skills/`, `.agents/skills/`                                | `~/.mastracode/skills/`, `~/.claude/skills/`, `~/.agents/skills/`                                           |
 | [Antigravity](https://antigravity.google/docs/skills)             | `.agents/skills/`                                                                          | `~/.gemini/antigravity-cli/skills/` (CLI), `~/.gemini/config/skills/` (app and IDE), or install as a plugin |
 | Cursor, GitHub Copilot, and [others](https://agentskills.io/home) | see the [`skills` CLI agent table](https://github.com/vercel-labs/skills#supported-agents) |                                                                                                             |
