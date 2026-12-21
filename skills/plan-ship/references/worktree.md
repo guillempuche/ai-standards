@@ -39,6 +39,7 @@ The first case that applies wins.
    Use `git rev-parse --git-path info/exclude` rather than `.git/info/exclude`: inside a worktree `.git` is a file, not a directory.
    The leading `/` matters: without it the pattern hides a `.worktrees/` folder at any depth, in every worktree.
    If a tool run from the main checkout (a file watcher, a repo-wide lint or test glob) starts picking up `.worktrees/`, put the worktree in a sibling directory instead.
+   So does a repository with an `opencode.jsonc`: OpenCode merges the outer checkout's config into a worktree nested inside it, so a branch can't test a change to that file there.
 
 ## Rebasing uncommitted work
 

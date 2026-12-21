@@ -273,7 +273,9 @@ Skills follow the [Agent Skills specification](https://agentskills.io/specificat
 
 Agents in `agents/` use the [Claude Code subagent format](https://code.claude.com/docs/en/sub-agents), and the plugin installs them only in Claude Code.
 For Codex, `codex/agents/` holds each one as a [custom agent](https://developers.openai.com/codex/subagents) TOML file, generated from `agents/`: copy it into `.codex/agents/` (project) or `~/.codex/agents/` (personal), since Codex plugins cannot install agents.
-Other tools define subagents their own way, so copy the prompt body if you want one elsewhere.
+For OpenCode, `opencode/agents/` holds each one in its Markdown agent format, also generated from `agents/`: copy it into `.opencode/agents/` (project) or `~/.config/opencode/agents/` (personal).
+It names no model, so the agent runs on the session's.
+The other tools define subagents their own way, so copy the prompt body if you want one elsewhere.
 
 ## Creating Skills
 

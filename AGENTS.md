@@ -38,11 +38,12 @@ ai-standards/
 ├── agents/
 │   └── <agent-name>.md     # Agent with YAML frontmatter
 ├── codex/agents/           # Codex versions of agents/, generated
+├── opencode/agents/        # OpenCode versions of agents/, generated
 ├── plugin.json             # Portable manifest (Codex, Antigravity), generated
 ├── .claude-plugin/          # Claude Code plugin and marketplace manifests
 ├── .agents/plugins/         # Codex marketplace, generated
 ├── scripts/
-│   ├── sync-manifests.sh             # Generate plugin.json, the Codex marketplace, shared reference copies, the Codex agents and the OpenCode skills catalog
+│   ├── sync-manifests.sh             # Generate plugin.json, the Codex marketplace, shared reference copies, the Codex and OpenCode agents and the OpenCode skills catalog
 │   ├── generate-individual-repos.sh  # Generate dist-repos/
 │   └── deploy-individual-repos.sh    # Push to GitHub
 ├── .claude/skills/          # Local skills (/commit, /release)
@@ -124,7 +125,8 @@ Edit the source in `shared/references/`, never a copy, and list new shared files
 Skills read repo config from `.agents/git-workflow.md`, falling back to `.claude/git-workflow.md`; never add a lookup that only one agent's folder satisfies.
 
 Agents in `agents/` are Claude Code subagents; the README says so, and that note must stay accurate.
-`./scripts/sync-manifests.sh` also writes each one to `codex/agents/<name>.toml` as a Codex custom agent, keeping only `name`, `description`, and the prompt; edit the `.md`, never the TOML.
+`./scripts/sync-manifests.sh` also writes each one to `codex/agents/<name>.toml` as a Codex custom agent, keeping only `name`, `description`, and the prompt, and to `opencode/agents/<name>.md` as an OpenCode subagent that names no model, so it runs on the session's.
+Edit the file in `agents/`, never the copies.
 The README **Compatibility** table lists each agent's skill directories; re-check those agents' official docs before changing it.
 OpenCode has no marketplace: a repository can list this one's skills over HTTP through `skills/index.json`, which `./scripts/sync-manifests.sh` generates from each skill's files.
 The README's OpenCode section says how.
@@ -133,7 +135,7 @@ The README's OpenCode section says how.
 
 Agents live at `agents/<agent-name>.md` and are picked up by auto-discovery.
 `.claude-plugin/plugin.json` deliberately omits the `agents` field: setting it *replaces* the default `agents/` scan, so a newly added agent would silently never load.
-After adding or editing an agent, run `./scripts/sync-manifests.sh` to regenerate its Codex TOML; the `manifests` CI check fails on a stale one.
+After adding or editing an agent, run `./scripts/sync-manifests.sh` to regenerate its Codex TOML and its OpenCode Markdown; the `manifests` CI check fails on a stale one.
 
 Frontmatter follows the [Claude Code subagent reference](https://code.claude.com/docs/en/sub-agents), not the Agent Skills spec:
 
@@ -176,7 +178,7 @@ Before committing, verify:
 - Every file under `references/`, `assets/`, or `scripts/` is linked from `SKILL.md`, not only from another reference
 - `uvx --from skills-ref agentskills validate skills/<skill-name>` passes for each changed skill (the spec's reference validator)
 - `claude plugin validate . --strict` passes
-- `./scripts/sync-manifests.sh --check` passes (manifests and shared reference copies)
+- `./scripts/sync-manifests.sh --check` passes (manifests, shared reference copies and the generated agents)
 
 ## Code Style
 
