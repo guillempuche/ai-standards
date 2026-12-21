@@ -164,11 +164,7 @@ codex plugin add $skill_name@$repo_name
 ### Claude Code
 
 \`\`\`bash
-# Add marketplace (uses repo slug)
-/plugin marketplace add $AUTHOR/$repo_name
-
-# Install plugin (plugin name is topic-only)
-/plugin install $skill_name@$AUTHOR-$repo_name
+/plugin install $skill_name --marketplace $AUTHOR/$repo_name
 \`\`\`
 
 ### Gemini CLI
@@ -292,11 +288,7 @@ $description
 ## Install
 
 \`\`\`bash
-# Add marketplace (uses repo slug)
-/plugin marketplace add $AUTHOR/$repo_name
-
-# Install plugin (plugin name is topic-only)
-/plugin install $agent_name@$AUTHOR-$repo_name
+/plugin install $agent_name --marketplace $AUTHOR/$repo_name
 \`\`\`
 
 In Codex, copy [\`codex/agents/$agent_name.toml\`](codex/agents/$agent_name.toml) into \`.codex/agents/\` (project) or \`~/.codex/agents/\` (personal); Codex plugins cannot install agents.

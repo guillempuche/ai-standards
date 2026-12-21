@@ -47,47 +47,36 @@ claude plugin validate .
 ### Full Bundle (all skills + agents)
 
 ```bash
-# Add marketplace
-/plugin marketplace add guillempuche/ai-standards
-
-# Install plugin
-/plugin install ai-standards@guillempuche-ai-standards
+/plugin install ai-standards --marketplace guillempuche/ai-standards
 ```
 
 ### Individual Skills
 
 ```bash
 # PowerSync
-/plugin marketplace add guillempuche/ai-skill-powersync
-/plugin install powersync@guillempuche-ai-skill-powersync
+/plugin install powersync --marketplace guillempuche/ai-skill-powersync
 
 # Effect Lookup
-/plugin marketplace add guillempuche/ai-skill-effect-lookup
-/plugin install effect-lookup@guillempuche-ai-skill-effect-lookup
+/plugin install effect-lookup --marketplace guillempuche/ai-skill-effect-lookup
 
 # Unikraft
-/plugin marketplace add guillempuche/ai-skill-unikraft
-/plugin install unikraft@guillempuche-ai-skill-unikraft
+/plugin install unikraft --marketplace guillempuche/ai-skill-unikraft
 
 # Tamagui
-/plugin marketplace add guillempuche/ai-skill-tamagui
-/plugin install tamagui@guillempuche-ai-skill-tamagui
+/plugin install tamagui --marketplace guillempuche/ai-skill-tamagui
 
 # Test BDD
-/plugin marketplace add guillempuche/ai-skill-test-bdd
-/plugin install test-bdd@guillempuche-ai-skill-test-bdd
+/plugin install test-bdd --marketplace guillempuche/ai-skill-test-bdd
 ```
 
 ### Individual Agents
 
 ```bash
 # Readability Improver
-/plugin marketplace add guillempuche/ai-agent-readability-improver
-/plugin install readability-improver@guillempuche-ai-agent-readability-improver
+/plugin install readability-improver --marketplace guillempuche/ai-agent-readability-improver
 
 # Accessibility Reviewer
-/plugin marketplace add guillempuche/ai-agent-a11y-accessibility-reviewer
-/plugin install a11y-accessibility-reviewer@guillempuche-ai-agent-a11y-accessibility-reviewer
+/plugin install a11y-accessibility-reviewer --marketplace guillempuche/ai-agent-a11y-accessibility-reviewer
 ```
 
 ## Skills Structure

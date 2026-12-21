@@ -126,5 +126,7 @@ echo "Done!"
 echo ""
 echo "Install commands:"
 for repo_name in "$@"; do
-  echo "  /plugin marketplace add $AUTHOR/$repo_name"
+  plugin_name=${repo_name#ai-skill-}
+  plugin_name=${plugin_name#ai-agent-}
+  echo "  /plugin install $plugin_name --marketplace $AUTHOR/$repo_name"
 done
