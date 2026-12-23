@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.21.0] - 2026-12-23
+
+### Added
+
+- `readability-improver`, `a11y-accessibility-reviewer`: OpenCode versions in `opencode/agents/<name>.md`, generated from `agents/` by `scripts/sync-manifests.sh`; copy one into `.opencode/agents/` or `~/.config/opencode/agents/`.
+  They name no model, so the agent runs on the session's.
+
+### Changed
+
+- `pr`, `plan-ship`: in OpenCode, they use the `question` and `subagent` tools, and the readability pass uses `readability-improver` when it is in `.opencode/agents/` or `~/.config/opencode/agents/`, else the inline pass.
+- `plan-ship`: a repository with an `opencode.jsonc` gets its worktree in a sibling directory, because OpenCode merges the outer checkout's config into a nested one.
+
 ## [1.20.1] - 2026-12-21
 
 ### Changed

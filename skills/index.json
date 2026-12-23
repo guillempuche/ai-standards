@@ -29,7 +29,7 @@
     },
     {
       "name": "plan-ship",
-      "version": "d81366f0d7b9",
+      "version": "af4c98502942",
       "files": [
         "SKILL.md",
         "references/agent-tools.md",
@@ -52,7 +52,7 @@
     },
     {
       "name": "pr",
-      "version": "7670484c4758",
+      "version": "fe9449a96993",
       "files": [
         "SKILL.md",
         "references/agent-tools.md",
