@@ -10,5 +10,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generated files match their sources (manifests, shared references, Codex agents, OpenCode skills catalog)
+      - name: Generated files match their sources (manifests, shared references, Codex and OpenCode agents, OpenCode skills catalog)
         run: ./scripts/sync-manifests.sh --check

@@ -219,6 +219,9 @@ for agent_file in "$ROOT_DIR"/agents/*.md; do
   cp "$agent_file" "$repo_dir/agents/"
   mkdir -p "$repo_dir/codex/agents"
   cp "$ROOT_DIR/codex/agents/$agent_name.toml" "$repo_dir/codex/agents/"
+  # ...and its OpenCode version, for users to copy into .opencode/agents/
+  mkdir -p "$repo_dir/opencode/agents"
+  cp "$ROOT_DIR/opencode/agents/$agent_name.md" "$repo_dir/opencode/agents/"
 
   # Copy LICENSE
   cp "$ROOT_DIR/LICENSE" "$repo_dir/"
@@ -292,6 +295,7 @@ $description
 \`\`\`
 
 In Codex, copy [\`codex/agents/$agent_name.toml\`](codex/agents/$agent_name.toml) into \`.codex/agents/\` (project) or \`~/.codex/agents/\` (personal); Codex plugins cannot install agents.
+In OpenCode, copy [\`opencode/agents/$agent_name.md\`](opencode/agents/$agent_name.md) into \`.opencode/agents/\` (project) or \`~/.config/opencode/agents/\` (personal); it names no model, so the agent runs on the session's.
 
 ## Part of AI Standards
 

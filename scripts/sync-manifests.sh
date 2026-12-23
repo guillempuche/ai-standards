@@ -5,6 +5,7 @@
 #   skills/<skill>/references/<file>  <- shared/references/<file>        (see SHARED below)
 #   skills/index.json               <- skills/<skill>/**                 (OpenCode HTTP skills catalog)
 #   codex/agents/<name>.toml          <- agents/<name>.md                (Codex custom agent, copied in by hand)
+#   opencode/agents/<name>.md         <- agents/<name>.md                (OpenCode subagent, copied in by hand)
 # Agents (ai-agent-* repos) are left out of the Codex marketplace: Codex plugins cannot ship agents.
 # Each skill ships alone as its own repo too, so a reference two skills share is copied into both, never linked across.
 # Usage: sync-manifests.sh [--check] [plugin-dir]
@@ -115,8 +116,10 @@ if os.path.isdir(shared_dir):
             outputs[f"skills/{skill}/references/{name}"] = source
 
 # Codex custom agents: agents/<name>.md -> codex/agents/<name>.toml, for users to copy into .codex/agents/.
-# Codex plugins cannot ship agents, so this is a file to copy, not something an install puts in place.
-# Only name, description, and the prompt carry over: Codex has no `tools` list, and `model` names a Claude model.
+# OpenCode subagents: agents/<name>.md -> opencode/agents/<name>.md, for users to copy into .opencode/agents/.
+# Neither Codex nor OpenCode plugins can ship agents, so these are files to copy, not something an install puts in place.
+# Only the description and the prompt carry over: Codex has no `tools` list, `model` names a Claude model, and the OpenCode copy names none so the agent runs on the session's.
+# The `tools` allowlist is not mirrored for OpenCode: its `tools` field is deprecated, and written as permission rules an allowlist's `allow` comes last and overrides the session's `ask` rules, such as the one for reading .env files.
 agents_dir = os.path.join(root, "agents")
 if os.path.isdir(agents_dir):
     for fname in sorted(os.listdir(agents_dir)):
@@ -135,6 +138,9 @@ if os.path.isdir(agents_dir):
             f"name = {json.dumps(meta['name'])}\n"
             f"description = {json.dumps(meta['description'], ensure_ascii=False)}\n"
             f"developer_instructions = '''\n{body}'''\n"
+        )
+        outputs[f"opencode/agents/{meta['name']}.md"] = (
+            f"---\ndescription: {json.dumps(meta['description'], ensure_ascii=False)}\nmode: subagent\n---\n\n{body}"
         )
 
 # OpenCode HTTP skills catalog: skills/index.json <- skills/<skill>/**, one entry per skill with every file it ships.
