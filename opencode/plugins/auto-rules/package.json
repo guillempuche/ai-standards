@@ -1,0 +1,22 @@
+{
+  "name": "opencode-auto-rules",
+  "version": "1.0.0",
+  "description": "OpenCode plugin: everyday actions run, and the person is asked only before one that is hard to undo",
+  "license": "MIT",
+  "author": "guillempuche",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/guillempuche/ai-standards",
+    "directory": "opencode/plugins/auto-rules"
+  },
+  "type": "module",
+  "exports": {
+    "./server": "./index.ts"
+  },
+  "scripts": {
+    "test": "node --test \"src/*.test.ts\""
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

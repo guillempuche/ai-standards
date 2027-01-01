@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `auto-rules`, an OpenCode plugin in `opencode/plugins/auto-rules/`: a repository lists it in its `opencode.jsonc`, and everyday actions run while the ones that are hard to undo ask.
+  It works in OpenCode's terminal and in T3 Code's Auto, needs no model or key, and its options can only add questions.
+
 ## [1.21.0] - 2026-12-23
 
 ### Added

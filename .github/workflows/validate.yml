@@ -12,3 +12,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Generated files match their sources (manifests, shared references, Codex and OpenCode agents, OpenCode skills catalog)
         run: ./scripts/sync-manifests.sh --check
+
+  plugins:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: opencode/plugins/auto-rules
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Tests of the OpenCode plugin
+        run: npm test
