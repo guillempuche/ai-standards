@@ -35,7 +35,9 @@ gh api repos/guillempuche/ai-standards/compare/<commit>...main --jq .status   # 
 ```
 
 Update it with a pull request that changes the hash.
-List it in one place: if a repository and a person's own config both have it, the first one that loads is used.
+You can list it in your own `~/.config/opencode/opencode.jsonc` too, for the projects that don't have it.
+Where both do, the repository's copy and options are the ones used.
+Leave `secondLook` out of your own config unless the commands of every project you open may be sent.
 
 ## What asks
 
