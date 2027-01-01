@@ -39,6 +39,7 @@ ai-standards/
 │   └── <agent-name>.md     # Agent with YAML frontmatter
 ├── codex/agents/           # Codex versions of agents/, generated
 ├── opencode/agents/        # OpenCode versions of agents/, generated
+├── opencode/plugins/       # OpenCode plugins, written by hand, each with its README.md and tests
 ├── plugin.json             # Portable manifest (Codex, Antigravity), generated
 ├── .claude-plugin/          # Claude Code plugin and marketplace manifests
 ├── .agents/plugins/         # Codex marketplace, generated
@@ -163,6 +164,17 @@ Have the agent collect what it could not resolve and return it in its final repo
 
 Background subagents lose more still.
 They keep only `Read`, `Grep`, `Glob`, `Bash`, `PowerShell`, `Edit`, `Write`, `NotebookEdit`, `WebFetch`, `WebSearch`, `TodoWrite`, `Skill`, `ToolSearch`, `EnterWorktree`, `ExitWorktree`, `Monitor`, `TaskStop`, `SendMessage`, and `Artifact`.
+
+## OpenCode Plugins
+
+`opencode/plugins/<name>/` is a package that OpenCode installs straight from this repository, pinned to a commit, and runs with the rights of whoever opens a repository that lists it.
+
+- No dependencies and no build step: Node 24 runs the TypeScript of its tests, and OpenCode runs the plugin's.
+- `npm test` in the plugin's folder runs its tests; the `plugins` CI check runs them on Linux and macOS.
+- `auto-rules`: options may only add questions, never remove one.
+  A failure asks, or leaves the question that was there.
+  A new risky command comes with two tests: one that asks, and the everyday command most like it.
+- Its README describes what asks and what doesn't; change both together.
 
 ## Validation
 

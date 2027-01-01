@@ -87,6 +87,9 @@ Pin `main` to a commit SHA to freeze what a project gets.
 Open a skill by naming it in your prompt (`@commit`, `@pr`).
 OpenCode drops catalog skills when the catalog can't be reached, even after caching them ([anomalyco/opencode#62088](https://github.com/anomalyco/opencode/issues/62088)), so use the `skills` CLI above if you work offline.
 
+This repository also has a plugin for OpenCode, [`auto-rules`](./opencode/plugins/auto-rules/README.md): everyday actions run, and you are asked only before the ones that are hard to undo, such as pushing to `main` or deleting a folder.
+A repository lists it once, and every contributor gets it.
+
 ### Manual
 
 Copy a folder from `skills/` into the directory your agent reads, see [Compatibility](#compatibility).
