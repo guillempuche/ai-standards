@@ -14,7 +14,7 @@ import {
 } from './call.ts'
 import { changing, changingAll, reading } from './files.ts'
 
-const READS = new Set(
+export const GIT_READS = new Set(
   'annotate blame cat-file check-attr check-ignore check-ref-format cherry count-objects describe diff diff-files diff-index diff-tree difftool fetch for-each-ref fsck grep hash-object help interpret-trailers log ls-files ls-remote ls-tree merge-base merge-tree name-rev range-diff rerere rev-list rev-parse shortlog show show-branch show-ref status var verify-commit verify-tag version whatchanged'.split(
     ' ',
   ),
@@ -309,7 +309,7 @@ export const git: Check = async call => {
   if (output) return changing(output, folder, context)
   const inFolder = await reading(folder, context)
   if (inFolder) return inFolder
-  if (READS.has(sub.text)) return undefined
+  if (GIT_READS.has(sub.text)) return undefined
   if (sub.text.startsWith('credential')) return 'prints or changes a saved password'
   if (!CHANGES.has(sub.text)) return `runs git ${sub.text}, which isn't one of git's usual commands`
   const here: Call = { ...call, folder }

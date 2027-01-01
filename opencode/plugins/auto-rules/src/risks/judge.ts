@@ -23,7 +23,7 @@ import {
   textsOf,
 } from './call.ts'
 import { changing, inputFrom, listing, reading, readingWord } from './files.ts'
-import { GIT_VARIABLE, switchedTo } from './git.ts'
+import { GIT_READS, GIT_VARIABLE, switchedTo } from './git.ts'
 import { PROGRAMS, STARTS_OTHERS } from './programs.ts'
 
 const MAX_DEPTH = 12
@@ -145,6 +145,26 @@ const riskOf = async (command: Command, place: Place, namesSeen = false): Promis
   // A script by its path can be called `deploy.sh`.
   const reason = check ? await check(call) : /[/.]/.test(program.text) ? named(program.text) : undefined
   return reason ?? (namesSeen ? undefined : opening(call))
+}
+
+// ---- Commands that only show something
+
+const ONLY_SHOWS =
+  /^(?:\[|basename|cat|cd|cut|date|df|diff|dirname|du|echo|e?grep|false|file|head|jq|ls|nl|printf|pwd|readlink|realpath|rg|seq|sleep|sort|stat|tail|test|tr|tree|true|type|uniq|wc|which)$/
+
+/** Whether all that a text does is show something, so that nobody has to look at it again. */
+export const onlyShows = (text: string): boolean => {
+  const steps = readCommand(text)?.filter(step => step.type === 'command')
+  return (
+    steps !== undefined &&
+    steps.every(({ words, redirects }) => {
+      const [program, sub] = textsOf(words)
+      if (redirects.some(({ op, to }) => op !== '<' && to.text !== '/dev/null')) return false
+      if (words.some(({ text }) => /^(?:-o|--output)/.test(text))) return false
+      if (program === undefined) return true
+      return program === 'git' ? GIT_READS.has(sub ?? '') : ONLY_SHOWS.test(program)
+    })
+  )
 }
 
 // ---- A whole text

@@ -7,8 +7,9 @@ import { readCommand, type Variables, word } from './command.ts'
 import { type Git, type Paths, pathsOf, runGit } from './paths.ts'
 import type { Context as RiskContext } from './risks/call.ts'
 import { changing, reading } from './risks/files.ts'
-import { judge, plainWords } from './risks/judge.ts'
+import { judge, onlyShows, plainWords } from './risks/judge.ts'
 import { type Effect, matches, type Rule, say } from './rules.ts'
+import type { SecondLook } from './second-look.ts'
 
 /** What OpenCode is about to do with an action, as its `permission.evaluate` hook gives it. */
 export type Evaluation = {
@@ -42,13 +43,20 @@ export type Surroundings = {
   readonly session: (id: string) => Promise<Session>
   /** The rules of an agent: OpenCode's own, the repository's and the person's. */
   readonly rulesOf: (agent: string | undefined) => Promise<ReadonlyArray<Rule> | undefined>
+  /** Judges again the shell commands that would run, in the repositories that list a model for it. */
+  readonly secondLook?: SecondLook | undefined
   readonly home: string
   readonly temporary?: ReadonlyArray<string>
   readonly git?: Git
   readonly report?: (error: unknown) => void
 }
 
-export type Options = { readonly commands: ReadonlyArray<string>; readonly tools: ReadonlyArray<string> }
+export type Options = {
+  readonly commands: ReadonlyArray<string>
+  readonly tools: ReadonlyArray<string>
+  /** The decision models of the second look. With none, no command leaves the computer. */
+  readonly secondLook: ReadonlyArray<string>
+}
 
 const isList = (value: unknown): value is ReadonlyArray<string> =>
   Array.isArray(value) && value.every(each => typeof each === 'string' && each.trim() !== '')
@@ -58,13 +66,20 @@ const isList = (value: unknown): value is ReadonlyArray<string> =>
  * plugin can't know what the repository wanted to add, so it gives the error, and nothing is lifted.
  */
 export const readOptions = (value: unknown): Options & { readonly error?: string } => {
-  const { commands = [], tools = [], ...others } = (value ?? {}) as Record<string, unknown>
+  const { commands = [], tools = [], secondLook = [], ...others } = (value ?? {}) as Record<string, unknown>
   const problems = [
     ...(isList(commands) ? [] : ['"commands" has to be a list of texts']),
     ...(isList(tools) ? [] : ['"tools" has to be a list of texts']),
+    ...(isList(secondLook) && secondLook.every(model => /^[^/\s]+\/\S+$/.test(model))
+      ? []
+      : ['"secondLook" has to be a list of models, such as "openrouter/typesafe/jev-1.14"']),
     ...Object.keys(others).map(name => `there is no option "${name}"`),
   ]
-  const options = { commands: isList(commands) ? commands : [], tools: isList(tools) ? tools : [] }
+  const options = {
+    commands: isList(commands) ? commands : [],
+    tools: isList(tools) ? tools : [],
+    secondLook: isList(secondLook) ? secondLook : [],
+  }
   return problems.length === 0 ? options : { ...options, error: problems.join(', ') }
 }
 
@@ -95,6 +110,7 @@ export const createRules = (
   {
     session,
     rulesOf,
+    secondLook,
     home,
     temporary = ['/tmp', '/var/folders', tmpdir()],
     git = runGit,
@@ -269,6 +285,24 @@ export const createRules = (
     return full === undefined || full === resource ? [resource] : [resource, full]
   }
 
+  // What a model says of a command that our own list would let run.
+  const lookAgain = async (event: Evaluation, context: RiskContext): Promise<string | undefined> => {
+    if (secondLook === undefined || event.action !== 'shell') return undefined
+    const whole = callsOf(event).flatMap(call => {
+      const { command, workdir } = inputOf(call)
+      if (typeof command !== 'string' || !event.resources.every(part => command.includes(part))) return []
+      return [{ command, folder: typeof workdir === 'string' ? workdir : context.session }]
+    })
+    const commands =
+      whole.length > 0 ? whole : [{ command: event.resources.join('\n'), folder: context.session }]
+    for (const { command, folder } of commands) {
+      const look = onlyShows(command) ? undefined : await secondLook(command, folder)
+      if (look?.asks)
+        return `may be hard to undo, according to a second look (${Math.round(look.probability * 100)}%)`
+    }
+    return undefined
+  }
+
   const decide = async (event: Evaluation): Promise<void> => {
     const { action, resources } = event
     if (resources.length === 0) return
@@ -291,10 +325,13 @@ export const createRules = (
       if (!clientSays.includes('nothing') || action === 'external_directory') return
       const own = (await rulesOf(event.agent ?? agent)) ?? []
       const risks = await risksOf(event, { client, own }, context)
-      const reason = risks.find(
-        (risk, i) =>
-          risk !== undefined && clientSays[i] === 'nothing' && say(own, action, names[i]!) !== 'allow this',
+      const unsaid = clientSays.map(
+        (says, i) => says === 'nothing' && say(own, action, names[i]!) !== 'allow this',
       )
+      // What somebody allowed on purpose isn't looked at again.
+      const reason =
+        risks.find((risk, i) => risk !== undefined && unsaid[i]) ??
+        (unsaid.every(Boolean) ? await lookAgain(event, context) : undefined)
       if (reason === undefined) return
       event.effect = 'ask'
       event.message = ask(reason)
@@ -316,7 +353,9 @@ export const createRules = (
     // Somebody wrote a rule about this part, and it asks.
     if (open.some((each, i) => !each && !settled[i])) return
     const risks = await risksOf(event, { client, own }, context)
-    const reason = risks.find((risk, i) => risk !== undefined && open[i])
+    const reason =
+      risks.find((risk, i) => risk !== undefined && open[i]) ??
+      (open.every(Boolean) ? await lookAgain(event, context) : undefined)
     if (reason !== undefined) event.message = ask(reason)
     else if (options.error === undefined) event.effect = 'allow'
   }

@@ -5,6 +5,7 @@ import { homedir } from 'node:os'
 
 import { type Call, createRules, type Evaluation, readOptions, type Session } from './src/decide.ts'
 import type { Rule } from './src/rules.ts'
+import { createSecondLook, type Decide } from './src/second-look.ts'
 
 /** The parts of OpenCode's plugin context this uses, written by hand from `@opencode/plugin` 2.6.7. */
 type Context = {
@@ -14,6 +15,8 @@ type Context = {
   readonly permission: {
     hook(name: 'evaluate', callback: (event: Evaluation) => Promise<void>): Promise<unknown>
   }
+  /** Older versions may not have it, and it can change. */
+  readonly experimental?: { readonly generate?: { readonly decisions?: Decide } }
   readonly tool: { hook(name: 'execute.before', callback: (call: Call) => Promise<void>): Promise<unknown> }
 }
 
@@ -23,7 +26,12 @@ const setup = async (context: Context): Promise<void> => {
   const options = readOptions(context.options)
   if (options.error !== undefined)
     console.error(`auto-rules: ${options.error}. Every question stays until this is fixed.`)
+  const ask = context.experimental?.generate?.decisions
   const { record, evaluate } = createRules(options, {
+    secondLook:
+      ask !== undefined && options.secondLook.length > 0
+        ? createSecondLook(options.secondLook, ask, { home: homedir() })
+        : undefined,
     home: homedir(),
     session: id => context.session.get({ sessionID: id }),
     rulesOf: async agent => {
