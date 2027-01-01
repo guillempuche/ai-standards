@@ -176,6 +176,7 @@ They keep only `Read`, `Grep`, `Glob`, `Bash`, `PowerShell`, `Edit`, `Write`, `N
   The second look by a model is the exception: without its answer the command runs, because it is extra.
   A new risky command comes with two tests: one that asks, and the everyday command most like it.
 - Its README describes what asks and what doesn't; change both together.
+- This repository uses `auto-rules` itself, through `opencode.jsonc`, pinned to a commit: move the hash in its own pull request once a change has merged.
 
 ## Validation
 

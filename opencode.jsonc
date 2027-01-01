@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Everyday actions run, and the person is asked before one that is hard to undo:
+  // opencode/plugins/auto-rules/README.md. Pinned to a commit of this repository's main, so a change to
+  // the plugin is used here only when a pull request changes the hash.
+  "plugins": [
+    {
+      "package": "github:guillempuche/ai-standards#351154a1401b12fb5b0ee1f038f5e25050c9ecdb::path:opencode/plugins/auto-rules",
+      "options": {
+        // Sends the shell commands that would run to TypeSafe or OpenRouter, for whoever has a login of
+        // theirs in OpenCode.
+        "secondLook": ["typesafe/jev-1.16.0", "openrouter/typesafe/jev-1.14"]
+      }
+    }
+  ]
+}
