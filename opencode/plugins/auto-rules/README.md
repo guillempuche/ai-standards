@@ -2,6 +2,7 @@
 
 List it in a repository's `opencode.jsonc`, and anyone who opens that repository in OpenCode can let the agent work: everyday actions run, and the person is asked before the few that are hard to undo.
 It needs no setup from contributors, no model and no API key.
+A repository can add a [second look](#a-second-look-by-a-decision-model) by a model, which is off by default.
 
 It works in OpenCode's terminal and in apps that ask about everything, such as T3 Code's Auto mode, where a repository's own `allow` rules can't stop the questions.
 Tried with OpenCode 2.6.7 and 2.7.0 on macOS; its own tests also run on Linux.
@@ -63,9 +64,39 @@ Options can only add questions.
 If they could remove one, a pull request could switch the protection off for everyone.
 
 - `commands`: the start of the commands that should also ask. `"pnpm cli prod"` covers `pnpm cli prod migrate`.
+
 - `tools`: the tools that should also ask, with `*` for any text. Use them for the tools of an MCP server.
 
+- `secondLook`: the decision models that look again at what would run. See below.
+
 With a mistake in the options every question stays, and OpenCode's log says what is wrong.
+
+## A second look by a decision model
+
+The list can't name every risky command.
+A decision model answers a yes-or-no question with a probability, in a fraction of a second, so it can look again at the shell commands that the list would let run:
+
+```jsonc
+"options": {
+  "secondLook": ["typesafe/jev-1.16.0", "openrouter/typesafe/jev-1.14"]
+}
+```
+
+From a limit that depends on the model, 90% for Jev 1.16 and 70% for the others, the person is asked.
+It never removes a question.
+
+- **Logins:** it uses the ones each person already has in OpenCode.
+  The first model in the list that a person has a login for answers: in the example, a TypeSafe login, and if not, an OpenRouter one.
+- **Without an answer** (no login, no network, or more than 3 seconds) the command runs as it would without a second look.
+- **What leaves the computer:** the command, and the name of the folder, go to the model's provider for everyone who opens the repository and has the login.
+  Secrets that it recognises are hidden first, and so is the name of the home folder.
+  Commands that only show something, such as `ls` or `git log`, aren't sent, and neither are edits or the contents of files.
+  Leave it off in a repository whose commands mustn't be seen by another company.
+- **How good it is:** on 711 invented commands, Jev 1.16 caught 23 of 25 risky ones that the list missed, and interrupted 5 of 446 everyday ones. Jev 1.14 caught 21, and interrupted 4.
+  The limits were chosen with the same commands, so expect somewhat less.
+  Alone it isn't enough: Jev 1.16 let through 52 of 240 that the list catches.
+
+It uses a part of OpenCode's plugin interface that is still marked experimental.
 
 ## What it respects
 
@@ -102,12 +133,13 @@ cd opencode/plugins/auto-rules
 npm test
 ```
 
-| File                               | What it does                                                                                                                                                    |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`src/command.ts`](src/command.ts) | reads a shell command: words, pipes, heredocs, commands inside commands                                                                                         |
-| [`src/risks/`](src/risks)          | says why a command is hard to undo: `judge.ts` goes through a command, `programs.ts` says which check each program has, and the others hold the checks by topic |
-| [`src/paths.ts`](src/paths.ts)     | says whose a folder is, and which files hold secrets or rules                                                                                                   |
-| [`src/rules.ts`](src/rules.ts)     | matches rules as OpenCode does                                                                                                                                  |
-| [`src/decide.ts`](src/decide.ts)   | decides whether the person is asked                                                                                                                             |
+| File                                       | What it does                                                                                                                                                    |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`src/command.ts`](src/command.ts)         | reads a shell command: words, pipes, heredocs, commands inside commands                                                                                         |
+| [`src/risks/`](src/risks)                  | says why a command is hard to undo: `judge.ts` goes through a command, `programs.ts` says which check each program has, and the others hold the checks by topic |
+| [`src/paths.ts`](src/paths.ts)             | says whose a folder is, and which files hold secrets or rules                                                                                                   |
+| [`src/rules.ts`](src/rules.ts)             | matches rules as OpenCode does                                                                                                                                  |
+| [`src/second-look.ts`](src/second-look.ts) | asks a decision model about what the list would let run                                                                                                         |
+| [`src/decide.ts`](src/decide.ts)           | decides whether the person is asked                                                                                                                             |
 
 A new risky command goes in `src/risks/` with two tests: one that asks, and the everyday command most like it, which doesn't.

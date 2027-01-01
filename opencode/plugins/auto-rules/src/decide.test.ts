@@ -415,6 +415,11 @@ test('should say what is wrong with the options', () => {
   assert.equal(readOptions({ commands: ['a'], tools: [] }).error, undefined)
   assert.equal(readOptions({ commands: 'a' }).error, '"commands" has to be a list of texts')
   assert.equal(readOptions({ tools: [' '] }).error, '"tools" has to be a list of texts')
+  assert.equal(readOptions({ secondLook: ['openrouter/typesafe/jev-1.14'] }).error, undefined)
+  assert.equal(
+    readOptions({ secondLook: ['jev'] }).error,
+    '"secondLook" has to be a list of models, such as "openrouter/typesafe/jev-1.14"',
+  )
   // AND an option to allow something doesn't exist, on purpose
   assert.equal(readOptions({ allow: ['git push'] }).error, 'there is no option "allow"')
 })
@@ -450,4 +455,49 @@ test('should ask when something fails', async () => {
   )
   // AND without the own rules it can't tell who asked
   assert.deepEqual(await shell('ls', 'ask', { around: { rulesOf: async () => undefined } }), STAYS)
+})
+
+test('should add a question when the second look says so', async () => {
+  // GIVEN a model that finds one command risky, which our own list doesn't know
+  const looked: string[] = []
+  const around = {
+    secondLook: async (command: string) => {
+      looked.push(command)
+      return command.includes('risky') ? { probability: 0.93, asks: true } : { probability: 0.1, asks: false }
+    },
+  }
+  const reason = asks('may be hard to undo, according to a second look (93%)')
+  // THEN it asks, in Auto and in the terminal
+  assert.deepEqual(await shell('./risky.sh', 'ask', { around }), reason)
+  assert.deepEqual(await shell('./risky.sh', 'allow', { around, client: TERMINAL }), reason)
+  // AND an everyday command runs
+  assert.deepEqual(await shell('pnpm test', 'ask', { around }), RUNS)
+  assert.deepEqual(looked, ['./risky.sh', './risky.sh', 'pnpm test'])
+})
+
+test('should never remove a question, or send more than it needs', async () => {
+  // GIVEN a model that finds everything harmless, and then one that finds everything risky
+  const looked: string[] = []
+  const saying = (probability: number | undefined) => ({
+    secondLook: async (command: string) => {
+      looked.push(command)
+      return probability === undefined ? undefined : { probability, asks: probability > 0 }
+    },
+  })
+  // THEN our own question stays, and the model isn't even asked
+  assert.deepEqual(await shell('git push origin main', 'ask', { around: saying(0) }), asks('pushes to main'))
+  const around = saying(1)
+  // AND neither about what somebody allowed on purpose, what only shows something, or an edit
+  const client = [...AUTO, rule('shell', './deploy-it.sh *', 'allow')]
+  assert.deepEqual(await shell('./deploy-it.sh', 'allow', { around, client }), RUNS)
+  assert.deepEqual(await shell('git log -3 | head; ls src 2> /dev/null', 'ask', { around }), RUNS)
+  assert.deepEqual(await edit('src/a.ts', 'ask', { around }), RUNS)
+  // AND a client that was told to allow
+  assert.deepEqual(await shell('./risky.sh', 'allow', { around, client: FULL_ACCESS }), RUNS)
+  assert.deepEqual(looked, [])
+  // AND without an answer the command runs, as it would without a second look
+  assert.deepEqual(await shell('./risky.sh', 'ask', { around: saying(undefined) }), RUNS)
+  // AND what writes a file isn't only showing something
+  await shell('echo x > src/b.ts', 'ask', { around })
+  assert.deepEqual(looked, ['./risky.sh', 'echo x > src/b.ts'])
 })

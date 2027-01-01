@@ -6,6 +6,7 @@
 
 - `auto-rules`, an OpenCode plugin in `opencode/plugins/auto-rules/`: a repository lists it in its `opencode.jsonc`, and everyday actions run while the ones that are hard to undo ask.
   It works in OpenCode's terminal and in T3 Code's Auto, needs no model or key, and its options can only add questions.
+  With the `secondLook` option, off by default, a decision model such as Jev looks again at the shell commands that would run, and can add a question.
 
 ## [1.21.0] - 2026-12-23
 

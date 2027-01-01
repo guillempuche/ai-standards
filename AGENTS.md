@@ -173,6 +173,7 @@ They keep only `Read`, `Grep`, `Glob`, `Bash`, `PowerShell`, `Edit`, `Write`, `N
 - `npm test` in the plugin's folder runs its tests; the `plugins` CI check runs them on Linux and macOS.
 - `auto-rules`: options may only add questions, never remove one.
   A failure asks, or leaves the question that was there.
+  The second look by a model is the exception: without its answer the command runs, because it is extra.
   A new risky command comes with two tests: one that asks, and the everyday command most like it.
 - Its README describes what asks and what doesn't; change both together.
 
